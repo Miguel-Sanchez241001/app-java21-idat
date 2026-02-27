@@ -1,0 +1,10 @@
+/* Estilos complementarios a Bootstrap */
+
+.toast-container .toast {
+    min-width: 320px;
+}
+
+.toast.hide {
+    transition: opacity 0.4s ease;
+    opacity: 0;
+}

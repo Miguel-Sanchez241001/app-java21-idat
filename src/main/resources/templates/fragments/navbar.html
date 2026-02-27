@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+    <a class="navbar-brand fw-bold" th:href="@{/dashboard}">CMS Admin</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+                <a class="nav-link" th:classappend="${requestPath == '/dashboard' ? 'active' : ''}"
+                   th:href="@{/dashboard}">Dashboard</a>
+            </li>
+            <li class="nav-item" th:if="${@permissionHelper.has('USER_VIEW')}">
+                <a class="nav-link" th:classappend="${requestPath != null AND requestPath.startsWith('/usuarios') ? 'active' : ''}"
+                   th:href="@{/usuarios}">Usuarios</a>
+            </li>
+            <li class="nav-item" th:if="${@permissionHelper.has('CMS_WEB_VIEW')}">
+                <a class="nav-link" th:classappend="${requestPath != null AND requestPath.startsWith('/cms') ? 'active' : ''}"
+                   th:href="@{/cms/webs}">Gestion Web</a>
+            </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-light" th:text="${sessionUser != null ? sessionUser.nombre : 'Invitado'}">Usuario</span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Salir</button>
+            </form>
+        </div>
+    </div>
+</nav>
+</body>
+</html>

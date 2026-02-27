@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: common('Secciones')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div th:replace="~{fragments/toast :: alerts}"></div>
+
+<main class="container mt-4">
+    <h1 class="h3" th:text="'Secciones de ' + ${web.alias}"></h1>
+    <p class="text-muted" th:text="${web.descripcion}"></p>
+
+    <div class="card mt-3" th:if="${@permissionHelper.has('CMS_SECTION_EDIT')}">
+        <div class="card-header">Nueva seccion</div>
+        <div class="card-body">
+            <form th:action="@{/cms/secciones}" th:object="${sectionForm}" method="post" class="row g-3 align-items-end">
+                <input type="hidden" th:field="*{webId}">
+                <div class="col-md-8">
+                    <label class="form-label">Nombre de seccion</label>
+                    <input type="text" class="form-control" th:field="*{nombre}"
+                           th:classappend="${#fields.hasErrors('nombre') ? 'is-invalid' : ''}">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Agregar seccion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">Secciones registradas</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Recursos</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="section : ${sections}">
+                    <td th:text="${section.id}"></td>
+                    <td th:text="${section.nombre}"></td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{'/cms/secciones/' + ${section.id} + '/recursos'}">Ver recursos</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(sections)}">
+                    <td colspan="3" class="text-center text-muted py-4">No hay secciones registradas</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <a class="btn btn-outline-secondary mt-3" th:href="@{/cms/webs}">
+        <i class="bi bi-arrow-left me-1"></i>Volver a webs
+    </a>
+</main>
+
+<div th:replace="~{fragments/toast :: scripts}"></div>
+</body>
+</html>
