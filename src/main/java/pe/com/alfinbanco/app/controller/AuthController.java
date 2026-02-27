@@ -14,9 +14,9 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import pe.com.alfinbanco.app.constant.SessionConstants;
-import pe.com.alfinbanco.app.dto.auth.LoginRequestDto;
-import pe.com.alfinbanco.app.dto.session.SessionUserDto;
+import pe.com.alfinbanco.app.transversal.constant.SessionConstants;
+import pe.com.alfinbanco.app.transversal.dto.auth.LoginRequestDto;
+import pe.com.alfinbanco.app.transversal.dto.session.SessionUserDto;
 import pe.com.alfinbanco.app.service.AuthService;
 
 @Slf4j

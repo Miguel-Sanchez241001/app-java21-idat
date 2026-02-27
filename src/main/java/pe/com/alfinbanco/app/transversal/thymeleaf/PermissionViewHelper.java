@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.thymeleaf;
+package pe.com.alfinbanco.app.transversal.thymeleaf;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;

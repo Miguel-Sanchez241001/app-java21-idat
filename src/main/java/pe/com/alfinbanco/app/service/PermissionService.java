@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpSession;
-import pe.com.alfinbanco.app.constant.SessionConstants;
-import pe.com.alfinbanco.app.dto.session.SessionUserDto;
+import pe.com.alfinbanco.app.transversal.constant.SessionConstants;
+import pe.com.alfinbanco.app.transversal.dto.session.SessionUserDto;
 
 @Service
 public class PermissionService {

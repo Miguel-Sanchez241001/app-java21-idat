@@ -17,7 +17,6 @@ Este proyecto es un **Sistema de Gestión de Contenidos (CMS)** para **Alfin Ban
 | **Thymeleaf** | 3.x | Motor de plantillas del lado del servidor. Genera HTML dinámico usando atributos especiales (`th:text`, `th:if`, etc.) directamente en archivos HTML |
 | **Hibernate** | (incluido vía JPA) | ORM (Object-Relational Mapping). Mapea clases Java a tablas de base de datos automáticamente |
 | **PostgreSQL** | 16 | Base de datos relacional. Almacena usuarios, roles, permisos, y contenido CMS |
-| **Flyway** | (incluido en Boot) | Herramienta de migraciones de base de datos. Versiona y aplica cambios al esquema de forma controlada y repetible |
 | **Lombok** | (incluido en Boot) | Librería de generación de código. Elimina código repetitivo (getters, setters, constructores, builders) mediante anotaciones |
 | **Jakarta Validation** | 3.0 | Validación de datos. Permite validar campos de formularios con anotaciones como `@NotBlank`, `@Email`, `@NotNull` |
 | **Bootstrap** | 5.3.3 | Framework CSS para la interfaz visual. Proporciona estilos, componentes y un sistema de grid responsivo |
@@ -388,18 +387,227 @@ Así, los elementos del menú solo se muestran si el usuario tiene el permiso co
 
 ---
 
-## 13. Migraciones de Base de Datos (Flyway)
+## 13. Flujo del Modelo: del Controlador a la Vista (Thymeleaf)
 
-**Para qué sirve Flyway:** Versiona los cambios en la base de datos como si fueran commits de código. Cada archivo `V{N}__nombre.sql` se ejecuta una sola vez y en orden.
+Esta sección explica **cómo los datos viajan desde el controlador Java hasta el HTML** que ve el usuario, y qué palabras reservadas de Thymeleaf se usan para renderizar esos datos.
 
-| Migración | Contenido |
+### 13.1 Cómo el Controlador envía datos a la Vista
+
+En Spring MVC, el controlador usa el objeto `Model` para agregar atributos (datos) que la vista podrá leer. Cada atributo tiene un **nombre** (String) y un **valor** (cualquier objeto Java).
+
+**Ejemplo real del proyecto — `UserController.list()`:**
+
+```java
+@GetMapping
+public String list(Model model, HttpSession session) {
+    permissionService.requirePermission(session, "USER_VIEW");
+    model.addAttribute("users", userService.listUsers());   // ← agrega la lista al modelo
+    return "users/list";                                      // ← nombre de la plantilla a renderizar
+}
+```
+
+**Qué sucede paso a paso:**
+
+```
+1. El usuario accede a GET /usuarios
+2. Spring MVC ejecuta el método list()
+3. El método agrega al Model un atributo llamado "users" con valor List<UserDto>
+4. Retorna el String "users/list", que Spring traduce a la plantilla templates/users/list.html
+5. Thymeleaf recibe el Model, procesa la plantilla y reemplaza las expresiones th:* con los datos
+6. El HTML final se envía al navegador del usuario
+```
+
+**Diagrama del flujo:**
+
+```
+  Controlador (Java)                    Thymeleaf (HTML)                   Navegador
+  ┌─────────────────┐                  ┌─────────────────┐               ┌───────────┐
+  │ model.addAttribute │ ──"users"──→  │ ${users}        │ ──HTML───→   │ Tabla con  │
+  │   ("users", lista) │               │ th:each, th:text│               │ datos      │
+  │ return "users/list"│               │ th:if, th:href  │               │ renderizados│
+  └─────────────────┘                  └─────────────────┘               └───────────┘
+```
+
+### 13.2 Tipos de datos que se envían al modelo
+
+En este proyecto, los controladores envían estos tipos de datos:
+
+| Controlador | `model.addAttribute(...)` | Tipo de dato | Plantilla que lo recibe |
+|---|---|---|---|
+| `UserController` | `"users"` | `List<UserDto>` | `users/list.html` |
+| `UserController` | `"userForm"` | `UserFormDto` | `users/form.html` |
+| `UserController` | `"isEdit"` | `boolean` | `users/form.html` |
+| `UserController` | `"roles"` | `List<RoleOptionDto>` | `users/form.html` |
+| `CmsController` | `"webs"` | `List<WebDto>` | `cms/webs.html` |
+| `CmsController` | `"webForm"` | `WebFormDto` | `cms/webs.html` |
+| `CmsController` | `"sections"` | `List<SeccionDto>` | `cms/sections.html` |
+| `CmsController` | `"resources"` | `List<RecursoDto>` | `cms/resources.html` |
+| `ViewModelAdvice` | `"sessionUser"` | `SessionUserDto` | **Todas las vistas** (global) |
+| `ViewModelAdvice` | `"requestPath"` | `String` | **Todas las vistas** (global) |
+
+**`ViewModelAdvice`** es un `@ControllerAdvice` que se ejecuta **antes de cada controlador** y agrega `sessionUser` y `requestPath` a todas las vistas automáticamente.
+
+**`@ModelAttribute` en métodos:** Cuando un método está anotado con `@ModelAttribute`, su valor se agrega al modelo automáticamente en cada petición de ese controlador:
+
+```java
+@ModelAttribute("userStatuses")
+public UserStatus[] userStatuses() {
+    return UserStatus.values();  // ← disponible como ${userStatuses} en TODAS las vistas de este controlador
+}
+```
+
+### 13.3 Palabras reservadas de Thymeleaf usadas en el proyecto
+
+Thymeleaf usa atributos HTML especiales que empiezan con `th:`. Estos son los que usa este proyecto:
+
+#### Mostrar texto y contenido
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:text` | Reemplaza el contenido del elemento con el valor de la expresión | `<td th:text="${item.nombre}"></td>` → Muestra el nombre del usuario |
+| `th:utext` | Igual que `th:text` pero permite HTML sin escapar (cuidado con XSS) | Usado para contenido HTML del CMS |
+
+#### Condicionales (mostrar/ocultar elementos)
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:if` | Muestra el elemento **solo si** la condición es verdadera | `<a th:if="${@permissionHelper.has('USER_CREATE')}">Nuevo</a>` → Solo muestra el botón si tiene permiso |
+| `th:unless` | Muestra el elemento **solo si** la condición es falsa (opuesto a `th:if`) | Alternativa a `th:if` para lógica inversa |
+
+#### Iteración (recorrer listas)
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:each` | Recorre una colección y repite el elemento HTML por cada ítem | `<tr th:each="item : ${users}">` → Crea una fila `<tr>` por cada usuario de la lista |
+
+#### Formularios y binding de datos
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:object` | Vincula un formulario a un DTO del modelo. Permite usar `*{campo}` dentro del formulario | `<form th:object="${userForm}">` → Vincula el formulario al UserFormDto |
+| `th:field` | Conecta un campo `<input>` con una propiedad del DTO. Genera automáticamente `id`, `name` y `value` | `<input th:field="*{nombre}">` → Se conecta a `userForm.nombre` |
+| `th:action` | Define la URL de envío del formulario | `<form th:action="@{/usuarios/guardar}">` |
+| `th:errors` | Muestra los mensajes de error de validación de un campo específico | `<div th:errors="*{nombre}"></div>` → Muestra "no puede estar vacío" si falla la validación |
+
+#### URLs y enlaces
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:href` | Genera URLs dinámicas para enlaces | `<a th:href="@{'/usuarios/' + ${item.id} + '/editar'}">Editar</a>` |
+| `th:src` | Genera URLs dinámicas para recursos (imágenes, scripts) | Para cargar archivos estáticos |
+
+#### Estilos dinámicos
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:classappend` | Agrega clases CSS condicionalmente sin reemplazar las existentes | `th:classappend="${item.estado.name() == 'ACTIVO' ? 'text-bg-success' : 'text-bg-secondary'}"` → Badge verde si activo, gris si no |
+| `th:placeholder` | Establece el placeholder de un input dinámicamente | `th:placeholder="${isEdit} ? 'Dejar vacío...' : 'Ingrese contraseña'"` |
+
+#### Fragmentos y reutilización de plantillas
+
+| Atributo | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `th:fragment` | Define un bloque HTML reutilizable (como un componente) | `<nav th:fragment="navbar">` → Define el fragmento "navbar" |
+| `th:replace` | Reemplaza el elemento actual con un fragmento de otra plantilla | `<div th:replace="~{fragments/navbar :: navbar}">` → Inserta el navbar aquí |
+
+### 13.4 Sintaxis de expresiones Thymeleaf
+
+| Sintaxis | Nombre | Para qué sirve | Ejemplo |
+|---|---|---|---|
+| `${...}` | Expresión de variable | Accede a atributos del modelo | `${users}`, `${item.nombre}`, `${isEdit}` |
+| `*{...}` | Expresión de selección | Accede a campos del objeto vinculado con `th:object` | `*{nombre}`, `*{correo}`, `*{roleIds}` |
+| `@{...}` | Expresión de URL | Genera URLs relativas al contexto de la app | `@{/usuarios}`, `@{/css/app.css}` |
+| `~{...}` | Expresión de fragmento | Referencia fragmentos de otras plantillas | `~{fragments/head :: common('Título')}` |
+| `#{...}` | Expresión de mensaje | Accede a textos internacionalizados (i18n) | No usado en este proyecto |
+
+### 13.5 Objetos utilitarios de Thymeleaf
+
+Thymeleaf provee objetos especiales accesibles con `#`:
+
+| Objeto | Para qué sirve | Ejemplo del proyecto |
+|---|---|---|
+| `#strings` | Operaciones con Strings | `${#strings.listJoin(item.roles, ', ')}` → Une la lista de roles con coma |
+| `#lists` | Operaciones con listas | `${#lists.isEmpty(users)}` → Verifica si la lista está vacía |
+| `#fields` | Acceso a errores de validación | `${#fields.hasErrors('nombre')}` → Verifica si el campo "nombre" tiene errores |
+
+### 13.6 Acceso a Spring Beans desde Thymeleaf
+
+Thymeleaf permite acceder a beans de Spring usando `@nombreBean`:
+
+```html
+<li th:if="${@permissionHelper.has('USER_VIEW')}">
+```
+
+Aquí `@permissionHelper` es el bean `PermissionViewHelper` (anotado con `@Component("permissionHelper")`). Esto permite verificar permisos directamente en el HTML.
+
+### 13.7 Ejemplo completo: del controlador al HTML renderizado
+
+**1. Controlador agrega datos:**
+
+```java
+model.addAttribute("users", List.of(
+    UserDto(1, "Juan", "juan@mail.com", ACTIVO, Set.of("ADMIN")),
+    UserDto(2, "María", "maria@mail.com", INACTIVO, Set.of("EDITOR_CMS"))
+));
+```
+
+**2. Thymeleaf procesa la plantilla:**
+
+```html
+<tr th:each="item : ${users}">
+    <td th:text="${item.id}"></td>
+    <td th:text="${item.nombre}"></td>
+    <td>
+        <span class="badge"
+              th:classappend="${item.estado.name() == 'ACTIVO' ? 'text-bg-success' : 'text-bg-secondary'}"
+              th:text="${item.estado}"></span>
+    </td>
+    <td th:text="${#strings.listJoin(item.roles, ', ')}"></td>
+</tr>
+```
+
+**3. HTML final que recibe el navegador:**
+
+```html
+<tr>
+    <td>1</td>
+    <td>Juan</td>
+    <td><span class="badge text-bg-success">ACTIVO</span></td>
+    <td>ADMIN</td>
+</tr>
+<tr>
+    <td>2</td>
+    <td>María</td>
+    <td><span class="badge text-bg-secondary">INACTIVO</span></td>
+    <td>EDITOR_CMS</td>
+</tr>
+```
+
+### 13.8 Flash Attributes (mensajes entre redirecciones)
+
+Cuando un controlador hace un `redirect:`, los datos del `Model` se pierden. Para enviar mensajes de éxito o error entre redirecciones se usa `RedirectAttributes`:
+
+```java
+redirectAttributes.addFlashAttribute("successMessage", "Usuario guardado correctamente");
+return "redirect:/usuarios";
+```
+
+El valor de `"successMessage"` sobrevive **una sola redirección** y es leído por el fragmento `toast.html` para mostrar la notificación.
+
+---
+
+## 14. Scripts SQL del Esquema
+
+Los archivos SQL en `src/main/resources/db/migration/` contienen la definición del esquema y datos iniciales de la base de datos:
+
+| Archivo | Contenido |
 |---|---|
 | `V1__create_core_schema.sql` | Crea 8 tablas: usuarios, roles, permisos, usuario_roles, rol_permisos, webs, secciones, recursos |
 | `V2__seed_security_data.sql` | Inserta datos iniciales: 8 permisos, 2 roles (ADMIN, EDITOR_CMS), 1 usuario admin (`admin@cms.local` / `admin123`) |
 
 ---
 
-## 14. Flujo de una Petición (Ejemplo: Login)
+## 15. Flujo de una Petición (Ejemplo: Login)
 
 ```
 1. Usuario envía POST /login con email y contraseña
@@ -417,7 +625,7 @@ Así, los elementos del menú solo se muestran si el usuario tiene el permiso co
 
 ---
 
-## 15. Configuración (`application.properties`)
+## 16. Configuración (`application.properties`)
 
 | Propiedad | Valor | Descripción |
 |---|---|---|
@@ -425,12 +633,11 @@ Así, los elementos del menú solo se muestran si el usuario tiene el permiso co
 | `spring.datasource.url` | jdbc:postgresql://localhost:5432/bd_cms | URL de conexión a PostgreSQL |
 | `spring.jpa.hibernate.ddl-auto` | validate | Solo valida que las entidades coincidan con las tablas (no crea ni modifica tablas) |
 | `spring.jpa.open-in-view` | false | Desactiva Open Session in View (buena práctica para evitar consultas lazy en la vista) |
-| `spring.flyway.enabled` | true | Activa las migraciones automáticas |
 | `spring.thymeleaf.cache` | false | Desactiva el caché de plantillas (para desarrollo, ver cambios sin reiniciar) |
 
 ---
 
-## 16. Docker
+## 17. Docker
 
 El archivo `docker-compose.yml` levanta PostgreSQL 16 en un contenedor:
 
@@ -441,15 +648,15 @@ El archivo `docker-compose.yml` levanta PostgreSQL 16 en un contenedor:
 
 ---
 
-## 17. Resumen
+## 18. Resumen
 
 Este proyecto es un ejemplo completo de una aplicación web empresarial moderna en Java que demuestra:
 
 1. **Separación de responsabilidades** con arquitectura por capas
 2. **Seguridad basada en sesiones** con modelo de roles y permisos granular
 3. **Persistencia con JPA/Hibernate** y optimización con EntityGraph
-4. **Migraciones controladas** con Flyway
-5. **Validación de datos** con Jakarta Validation en DTOs
-6. **Renderizado server-side** con Thymeleaf + Bootstrap
+4. **Validación de datos** con Jakarta Validation en DTOs
+5. **Renderizado server-side** con Thymeleaf + Bootstrap
+6. **Flujo Controlador → Vista** con el objeto `Model` y palabras reservadas de Thymeleaf
 7. **API REST pública** para consumo externo del contenido
 8. **Infraestructura como código** con Docker Compose

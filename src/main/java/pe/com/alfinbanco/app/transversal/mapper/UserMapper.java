@@ -1,13 +1,13 @@
-package pe.com.alfinbanco.app.mapper;
+package pe.com.alfinbanco.app.transversal.mapper;
 
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import lombok.experimental.UtilityClass;
-import pe.com.alfinbanco.app.dto.session.SessionUserDto;
-import pe.com.alfinbanco.app.dto.user.RoleOptionDto;
-import pe.com.alfinbanco.app.dto.user.UserDto;
-import pe.com.alfinbanco.app.dto.user.UserFormDto;
+import pe.com.alfinbanco.app.transversal.dto.session.SessionUserDto;
+import pe.com.alfinbanco.app.transversal.dto.user.RoleOptionDto;
+import pe.com.alfinbanco.app.transversal.dto.user.UserDto;
+import pe.com.alfinbanco.app.transversal.dto.user.UserFormDto;
 import pe.com.alfinbanco.app.entity.Rol;
 import pe.com.alfinbanco.app.entity.Usuario;
 

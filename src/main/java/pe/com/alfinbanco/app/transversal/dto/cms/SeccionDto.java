@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.dto.cms;
+package pe.com.alfinbanco.app.transversal.dto.cms;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

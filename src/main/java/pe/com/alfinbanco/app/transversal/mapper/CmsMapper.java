@@ -1,9 +1,9 @@
-package pe.com.alfinbanco.app.mapper;
+package pe.com.alfinbanco.app.transversal.mapper;
 
 import lombok.experimental.UtilityClass;
-import pe.com.alfinbanco.app.dto.cms.RecursoDto;
-import pe.com.alfinbanco.app.dto.cms.SeccionDto;
-import pe.com.alfinbanco.app.dto.cms.WebDto;
+import pe.com.alfinbanco.app.transversal.dto.cms.RecursoDto;
+import pe.com.alfinbanco.app.transversal.dto.cms.SeccionDto;
+import pe.com.alfinbanco.app.transversal.dto.cms.WebDto;
 import pe.com.alfinbanco.app.entity.Recurso;
 import pe.com.alfinbanco.app.entity.Seccion;
 import pe.com.alfinbanco.app.entity.WebSite;

@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.security.hash;
+package pe.com.alfinbanco.app.service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.dto.session;
+package pe.com.alfinbanco.app.transversal.dto.session;
 
 import java.io.Serial;
 import java.io.Serializable;

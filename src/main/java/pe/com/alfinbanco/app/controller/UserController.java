@@ -14,7 +14,7 @@ import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import pe.com.alfinbanco.app.dto.user.UserFormDto;
+import pe.com.alfinbanco.app.transversal.dto.user.UserFormDto;
 import pe.com.alfinbanco.app.entity.enums.UserStatus;
 import pe.com.alfinbanco.app.service.PermissionService;
 import pe.com.alfinbanco.app.service.UserService;

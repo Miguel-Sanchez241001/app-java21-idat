@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.dto.auth;
+package pe.com.alfinbanco.app.transversal.dto.auth;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

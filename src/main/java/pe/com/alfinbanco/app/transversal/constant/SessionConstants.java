@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.constant;
+package pe.com.alfinbanco.app.transversal.constant;
 
 import lombok.experimental.UtilityClass;
 

@@ -1,6 +1,5 @@
-package pe.com.alfinbanco.app.dto.cms;
+package pe.com.alfinbanco.app.transversal.dto.cms;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,12 +11,8 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class WebFormDto {
+public class WebDto {
     private Long id;
-
-    @NotBlank(message = "El alias es obligatorio")
     private String alias;
-
-    @NotBlank(message = "La descripción es obligatoria")
     private String descripcion;
 }

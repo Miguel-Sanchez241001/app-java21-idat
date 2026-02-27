@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
-import pe.com.alfinbanco.app.dto.cms.RecursoDto;
+import pe.com.alfinbanco.app.transversal.dto.cms.RecursoDto;
 import pe.com.alfinbanco.app.service.CmsService;
 
 @RestController

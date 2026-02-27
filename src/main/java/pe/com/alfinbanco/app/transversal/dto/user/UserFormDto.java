@@ -1,4 +1,4 @@
-package pe.com.alfinbanco.app.dto.user;
+package pe.com.alfinbanco.app.transversal.dto.user;
 
 import java.util.HashSet;
 import java.util.Set;

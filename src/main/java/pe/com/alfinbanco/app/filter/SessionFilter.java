@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
-import pe.com.alfinbanco.app.constant.SessionConstants;
+import pe.com.alfinbanco.app.transversal.constant.SessionConstants;
 
 @Slf4j
 @Component

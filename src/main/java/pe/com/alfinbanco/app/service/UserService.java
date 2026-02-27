@@ -9,16 +9,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import pe.com.alfinbanco.app.dto.user.RoleOptionDto;
-import pe.com.alfinbanco.app.dto.user.UserDto;
-import pe.com.alfinbanco.app.dto.user.UserFormDto;
+import pe.com.alfinbanco.app.transversal.dto.user.RoleOptionDto;
+import pe.com.alfinbanco.app.transversal.dto.user.UserDto;
+import pe.com.alfinbanco.app.transversal.dto.user.UserFormDto;
 import pe.com.alfinbanco.app.entity.Rol;
 import pe.com.alfinbanco.app.entity.Usuario;
 import pe.com.alfinbanco.app.entity.enums.UserStatus;
-import pe.com.alfinbanco.app.mapper.UserMapper;
+import pe.com.alfinbanco.app.transversal.mapper.UserMapper;
 import pe.com.alfinbanco.app.repository.RolRepository;
 import pe.com.alfinbanco.app.repository.UsuarioRepository;
-import pe.com.alfinbanco.app.security.hash.HashService;
 
 @Slf4j
 @Service

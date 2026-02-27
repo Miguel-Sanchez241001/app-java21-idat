@@ -6,13 +6,12 @@ import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import pe.com.alfinbanco.app.dto.auth.LoginRequestDto;
-import pe.com.alfinbanco.app.dto.session.SessionUserDto;
+import pe.com.alfinbanco.app.transversal.dto.auth.LoginRequestDto;
+import pe.com.alfinbanco.app.transversal.dto.session.SessionUserDto;
 import pe.com.alfinbanco.app.entity.Usuario;
 import pe.com.alfinbanco.app.entity.enums.UserStatus;
-import pe.com.alfinbanco.app.mapper.UserMapper;
+import pe.com.alfinbanco.app.transversal.mapper.UserMapper;
 import pe.com.alfinbanco.app.repository.UsuarioRepository;
-import pe.com.alfinbanco.app.security.hash.HashService;
 
 @Slf4j
 @Service
