@@ -22,6 +22,7 @@ public class SessionFilter extends OncePerRequestFilter {
             "/login",
             "/error",
             "/actuator",
+            "/api/",
             "/css/",
             "/js/",
             "/images/",
