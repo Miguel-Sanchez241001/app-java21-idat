@@ -73,21 +73,21 @@ El proyecto sigue una **arquitectura por capas** con separación clara de respon
 ```
 pe.com.alfinbanco.app/
 ├── AppJava21Application.java        → Punto de entrada
-├── constant/                        → Constantes reutilizables
 ├── controller/                      → Controladores HTTP
-├── dto/                             → Objetos de transferencia de datos
-│   ├── auth/                        →   DTOs de autenticación
-│   ├── session/                     →   DTOs de sesión
-│   ├── user/                        →   DTOs de usuarios
-│   └── cms/                         →   DTOs del CMS
 ├── entity/                          → Entidades JPA (tablas)
 │   └── enums/                       →   Enumeraciones de dominio
 ├── filter/                          → Filtros HTTP
-├── mapper/                          → Conversores entidad ↔ DTO
 ├── repository/                      → Interfaces de acceso a datos
-├── security/hash/                   → Servicios de seguridad
-├── service/                         → Lógica de negocio
-└── thymeleaf/                       → Helpers para plantillas
+├── service/                         → Lógica de negocio y servicios de seguridad
+└── transversal/                     → Componentes transversales (cross-cutting)
+    ├── constant/                    →   Constantes reutilizables
+    ├── dto/                         →   Objetos de transferencia de datos
+    │   ├── auth/                    →     DTOs de autenticación
+    │   ├── cms/                     →     DTOs del CMS
+    │   ├── session/                 →     DTOs de sesión
+    │   └── user/                    →     DTOs de usuarios
+    ├── mapper/                      →   Conversores entidad ↔ DTO
+    └── thymeleaf/                   →   Helpers para plantillas
 ```
 
 ---
