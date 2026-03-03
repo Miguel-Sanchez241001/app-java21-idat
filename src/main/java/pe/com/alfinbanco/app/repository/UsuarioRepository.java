@@ -8,6 +8,43 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import pe.com.alfinbanco.app.entity.Usuario;
 
+
+
+
+/**
+ *
+ * RESPONSABLES:
+ *
+ * GRECIA MARTINEZ
+ *      EXPLICACION DE MANTENIMIENTOS DE USUARIOS
+ *          ANOTACIONES
+ *          C: CREATE
+ *          R: READ
+ *          U: UPDATE
+ *          D: DELETE
+ *
+ *        NOMBRE TECNICO: Query Creation from Method Names
+ *          existsByCorreo
+ *
+ *          findAllByOrderByNombreAsc
+ *
+ * JOHN REYES:
+ *      EXPLICACION DE MANTENIMIENTOS DE USUARIOS
+ *          ANOTACIONES
+ *          C: CREATE
+ *          R: READ
+ *          U: UPDATE
+ *          D: DELETE
+ *
+ *        NOMBRE TECNICO: Query Creation from Method Names
+ *       findByCorreo
+ *
+ *       existsByCorreoAndIdNot
+ *
+ *
+ *
+ *
+ * */
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @EntityGraph(attributePaths = {"roles", "roles.permisos"})

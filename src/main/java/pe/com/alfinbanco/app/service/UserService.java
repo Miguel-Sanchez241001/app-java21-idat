@@ -31,14 +31,14 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<UserDto> listUsers() {
         return usuarioRepository.findAllByOrderByNombreAsc().stream()
-                .map(UserMapper::toDto)
+                .map(user -> UserMapper.toDto(user))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<RoleOptionDto> listAvailableRoles() {
         return rolRepository.findAllByOrderByNombreAsc().stream()
-                .map(UserMapper::toRoleOptionDto)
+                .map(user -> UserMapper.toRoleOptionDto(user))
                 .toList();
     }
 
